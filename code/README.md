@@ -54,3 +54,12 @@ Optional dependency for image dimensions:
 ```bash
 pip install pillow
 ```
+
+## Tests
+
+Run the end-to-end pipeline test (mocks vision I/O from `dataset/sample_claims.csv`):
+
+```bash
+cd code
+python -m unittest tests.test_pipeline -v
+```
