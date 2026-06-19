@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import csv
+import logging
 from pathlib import Path
 
 from config import LIST_FIELD_SEPARATOR
 from decision.claim_parser import extract_claimed_issue, extract_claimed_part
 from models.types import ClaimInput, ImageAnalysis, PreparedImage, VisionAnalysisResult
+from vision.analyzer import VisionAnalyzer
+
+logger = logging.getLogger(__name__)
 
 
 def _split_list_field(value: str) -> tuple[str, ...]:
@@ -28,7 +32,7 @@ def load_labeled_rows(labeled_claims_path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
-class CsvMockVisionAnalyzer:
+class CsvMockVisionAnalyzer(VisionAnalyzer):
     """Simulates vision-model observations using labeled sample_claims.csv rows."""
 
     def __init__(self, labeled_claims_path: Path) -> None:
@@ -44,7 +48,10 @@ class CsvMockVisionAnalyzer:
     ) -> VisionAnalysisResult:
         label = self._labels_by_user_id.get(claim.user_id)
         if label is None:
+            logger.error("No labeled row found for user_id=%s", claim.user_id)
             raise KeyError(f"No labeled row found for user_id={claim.user_id!r}")
+
+        logger.debug("Mocking vision analysis for user_id=%s", claim.user_id)
 
         supporting_ids = set(_split_list_field(label["supporting_image_ids"]))
         row_flags = _split_list_field(label["risk_flags"])

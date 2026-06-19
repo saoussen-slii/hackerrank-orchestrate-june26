@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 from pathlib import Path
 
@@ -20,9 +21,12 @@ from config import (  # noqa: E402
 from data.loader import DataLoader  # noqa: E402
 from decision.engine import DecisionEngine  # noqa: E402
 from images.processor import ImageProcessor  # noqa: E402
+from logging_config import configure_logging  # noqa: E402
 from models.types import ClaimInput, ClaimOutput  # noqa: E402
 from output.writer import OutputWriter  # noqa: E402
 from vision.analyzer import VisionAnalyzer, VisionAnalyzerProtocol  # noqa: E402
+
+logger = logging.getLogger(__name__)
 
 
 class ClaimPipeline:
@@ -43,26 +47,45 @@ class ClaimPipeline:
         self.output_writer = output_writer
 
     def process_claim(self, claim: ClaimInput) -> ClaimOutput:
+        logger.debug(
+            "Processing claim for user_id=%s object=%s images=%d",
+            claim.user_id,
+            claim.claim_object,
+            len(claim.image_paths),
+        )
         images = self.image_processor.prepare_images(claim)
         user_history = self.data_loader.get_user_history(claim.user_id)
+        if user_history is None:
+            logger.warning("No user history found for user_id=%s", claim.user_id)
         requirements = self.data_loader.get_applicable_requirements(claim.claim_object)
         vision = self.vision_analyzer.analyze_claim(claim, images)
         decision = self.decision_engine.decide(
             claim, vision, user_history, requirements
         )
+        logger.debug(
+            "Decision for user_id=%s: status=%s",
+            claim.user_id,
+            decision.claim_status,
+        )
         return ClaimOutput(claim=claim, decision=decision)
 
     def run(self, claims_path: Path, output_path: Path) -> list[ClaimOutput]:
+        logger.info("Loading claims from %s", claims_path)
         claims = self.data_loader.load_claims(claims_path)
         self.data_loader.load_user_history()
         self.data_loader.load_evidence_requirements()
 
+        logger.info("Processing %d claims", len(claims))
         outputs = [self.process_claim(claim) for claim in claims]
         self.output_writer.write(outputs, output_path)
         return outputs
 
 
 def build_pipeline(dataset_dir: Path) -> ClaimPipeline:
+    logger.warning(
+        "Using stub VisionAnalyzer; connect a live VLM in vision/analyzer.py "
+        "for production predictions"
+    )
     return ClaimPipeline(
         data_loader=DataLoader(dataset_dir),
         image_processor=ImageProcessor(dataset_dir),
@@ -106,16 +129,25 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_EVIDENCE_REQUIREMENTS_PATH,
         help="Path to evidence requirements CSV.",
     )
+    parser.add_argument(
+        "--log-level",
+        choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
+        default="INFO",
+        help="Logging verbosity (default: INFO).",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    configure_logging(level=args.log_level)
+    logger.info("Starting claim verification pipeline")
+
     pipeline = build_pipeline(args.dataset_dir)
     pipeline.data_loader.load_user_history(args.user_history)
     pipeline.data_loader.load_evidence_requirements(args.evidence_requirements)
     outputs = pipeline.run(args.claims, args.output)
-    print(f"Wrote {len(outputs)} rows to {args.output}")
+    logger.info("Wrote %d rows to %s", len(outputs), args.output)
 
 
 if __name__ == "__main__":

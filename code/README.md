@@ -55,6 +55,12 @@ Optional dependency for image dimensions:
 pip install pillow
 ```
 
+Logging is configured in `main.py`. Use `--log-level DEBUG` for per-claim detail.
+
+```bash
+python code/main.py --log-level DEBUG
+```
+
 ## Tests
 
 Run the end-to-end pipeline test (mocks vision I/O from `dataset/sample_claims.csv`):

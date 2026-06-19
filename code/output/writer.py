@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import csv
+import logging
 from pathlib import Path
 
 from config import OUTPUT_COLUMNS
 from models.types import ClaimOutput
+
+logger = logging.getLogger(__name__)
 
 
 class OutputWriter:
@@ -21,3 +24,4 @@ class OutputWriter:
             writer.writeheader()
             for result in outputs:
                 writer.writerow(result.as_row())
+        logger.debug("Wrote %d rows to %s", len(outputs), output_path)

@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import csv
+import logging
 from pathlib import Path
 
 from config import IMAGE_PATH_SEPARATOR, LIST_FIELD_SEPARATOR
 from models.types import ClaimInput, EvidenceRequirement, UserHistory
+
+logger = logging.getLogger(__name__)
 
 
 def _split_list_field(value: str) -> tuple[str, ...]:
@@ -43,6 +46,7 @@ class DataLoader:
                         claim_object=row["claim_object"].strip(),
                     )
                 )
+        logger.info("Loaded %d claims from %s", len(rows), claims_path)
         return rows
 
     def load_user_history(
@@ -68,6 +72,7 @@ class DataLoader:
                 )
                 history[record.user_id] = record
         self._user_history = history
+        logger.info("Loaded user history for %d users from %s", len(history), path)
         return history
 
     def load_evidence_requirements(
@@ -91,6 +96,7 @@ class DataLoader:
                     )
                 )
         self._evidence_requirements = tuple(requirements)
+        logger.info("Loaded %d evidence requirements from %s", len(requirements), path)
         return self._evidence_requirements
 
     def get_user_history(self, user_id: str) -> UserHistory | None:

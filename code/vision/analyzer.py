@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Protocol
 
 from models.types import ClaimInput, ImageAnalysis, PreparedImage, VisionAnalysisResult
+
+logger = logging.getLogger(__name__)
 
 
 class VisionAnalyzerProtocol(Protocol):
@@ -29,6 +32,10 @@ class VisionAnalyzer:
         claim: ClaimInput,
         images: tuple[PreparedImage, ...],
     ) -> VisionAnalysisResult:
+        logger.debug(
+            "Returning placeholder vision analysis for user_id=%s",
+            claim.user_id,
+        )
         image_analyses = tuple(
             ImageAnalysis(
                 image_id=image.image_id,
