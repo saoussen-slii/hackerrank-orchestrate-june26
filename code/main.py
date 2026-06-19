@@ -47,7 +47,9 @@ class ClaimPipeline:
         user_history = self.data_loader.get_user_history(claim.user_id)
         requirements = self.data_loader.get_applicable_requirements(claim.claim_object)
         vision = self.vision_analyzer.analyze_claim(claim, images)
-        decision = self.decision_engine.decide(claim, vision, user_history, requirements)
+        decision = self.decision_engine.decide(
+            claim, vision, user_history, requirements
+        )
         return ClaimOutput(claim=claim, decision=decision)
 
     def run(self, claims_path: Path, output_path: Path) -> list[ClaimOutput]:

@@ -13,7 +13,9 @@ def _split_list_field(value: str) -> tuple[str, ...]:
     value = value.strip()
     if not value or value == "none":
         return ()
-    return tuple(part.strip() for part in value.split(LIST_FIELD_SEPARATOR) if part.strip())
+    return tuple(
+        part.strip() for part in value.split(LIST_FIELD_SEPARATOR) if part.strip()
+    )
 
 
 class DataLoader:
@@ -43,7 +45,9 @@ class DataLoader:
                 )
         return rows
 
-    def load_user_history(self, history_path: Path | None = None) -> dict[str, UserHistory]:
+    def load_user_history(
+        self, history_path: Path | None = None
+    ) -> dict[str, UserHistory]:
         if self._user_history is not None:
             return self._user_history
 
@@ -92,7 +96,9 @@ class DataLoader:
     def get_user_history(self, user_id: str) -> UserHistory | None:
         return self.load_user_history().get(user_id)
 
-    def get_applicable_requirements(self, claim_object: str) -> tuple[EvidenceRequirement, ...]:
+    def get_applicable_requirements(
+        self, claim_object: str
+    ) -> tuple[EvidenceRequirement, ...]:
         requirements = self.load_evidence_requirements()
         return tuple(
             requirement

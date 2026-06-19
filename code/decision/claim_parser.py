@@ -14,10 +14,35 @@ _PART_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("headlight", ("headlight",)),
     ("door", ("door panel", "door")),
     ("hood", ("hood",)),
-    ("package_corner", ("package corner", "corner was crushed", "corner of the package", "one corner")),
-    ("package_side", ("package surface", "outside has", "outside box", "wet-looking stain")),
-    ("seal", ("seal area", "seal wali", "torn-open package", "torn open", "opened jaisa", "tape broken", "torn packaging")),
-    ("contents", ("contents are missing", "not inside the box", "product inside", "missing from the package")),
+    (
+        "package_corner",
+        ("package corner", "corner was crushed", "corner of the package", "one corner"),
+    ),
+    (
+        "package_side",
+        ("package surface", "outside has", "outside box", "wet-looking stain"),
+    ),
+    (
+        "seal",
+        (
+            "seal area",
+            "seal wali",
+            "torn-open package",
+            "torn open",
+            "opened jaisa",
+            "tape broken",
+            "torn packaging",
+        ),
+    ),
+    (
+        "contents",
+        (
+            "contents are missing",
+            "not inside the box",
+            "product inside",
+            "missing from the package",
+        ),
+    ),
     ("box", ("shipping box", "delivery box", "outside box", "crushed box")),
     ("hinge", ("hinge area", "hinge")),
     ("keyboard", ("keyboard area", "keyboard", "keys")),
@@ -28,24 +53,62 @@ _PART_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 _ISSUE_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("crushed_packaging", ("crushed", "crush", "badly crushed")),
-    ("torn_packaging", ("torn", "phati", "opened jaisa", "torn-open", "torn open", "torn packaging")),
+    (
+        "torn_packaging",
+        ("torn", "phati", "opened jaisa", "torn-open", "torn open", "torn packaging"),
+    ),
     ("water_damage", ("water damage", "water damaged", "wet-looking stain")),
     ("glass_shatter", ("shattered",)),
     ("crack", ("crack", "cracked", "cracking")),
     ("scratch", ("scratch", "scrape", "mark across")),
     ("dent", ("dent",)),
     ("stain", ("stain", "sticky", "spilled water")),
-    ("missing_part", ("contents are missing", "not inside the box", "product inside", "missing from the package")),
+    (
+        "missing_part",
+        (
+            "contents are missing",
+            "not inside the box",
+            "product inside",
+            "missing from the package",
+        ),
+    ),
     ("broken_part", ("broken", "breakage", "physical damage")),
 )
 
 _OBJECT_PARTS = {
     "car": {
-        "rear_bumper", "front_bumper", "door", "hood", "windshield", "side_mirror",
-        "headlight", "taillight", "fender", "quarter_panel", "body",
+        "rear_bumper",
+        "front_bumper",
+        "door",
+        "hood",
+        "windshield",
+        "side_mirror",
+        "headlight",
+        "taillight",
+        "fender",
+        "quarter_panel",
+        "body",
     },
-    "laptop": {"screen", "keyboard", "trackpad", "hinge", "lid", "corner", "port", "base", "body"},
-    "package": {"box", "package_corner", "package_side", "seal", "label", "contents", "item"},
+    "laptop": {
+        "screen",
+        "keyboard",
+        "trackpad",
+        "hinge",
+        "lid",
+        "corner",
+        "port",
+        "base",
+        "body",
+    },
+    "package": {
+        "box",
+        "package_corner",
+        "package_side",
+        "seal",
+        "label",
+        "contents",
+        "item",
+    },
 }
 
 
@@ -58,7 +121,11 @@ def _customer_text(user_claim: str) -> str:
     return " ".join(lines).lower()
 
 
-def _best_match(text: str, rules: tuple[tuple[str, tuple[str, ...]], ...], allowed: set[str] | None = None) -> str | None:
+def _best_match(
+    text: str,
+    rules: tuple[tuple[str, tuple[str, ...]], ...],
+    allowed: set[str] | None = None,
+) -> str | None:
     best_part: str | None = None
     best_length = -1
     for part, phrases in rules:
@@ -72,7 +139,9 @@ def _best_match(text: str, rules: tuple[tuple[str, tuple[str, ...]], ...], allow
 
 
 def extract_claimed_part(user_claim: str, claim_object: str) -> str | None:
-    return _best_match(_customer_text(user_claim), _PART_RULES, _OBJECT_PARTS.get(claim_object, set()))
+    return _best_match(
+        _customer_text(user_claim), _PART_RULES, _OBJECT_PARTS.get(claim_object, set())
+    )
 
 
 def extract_claimed_issue(user_claim: str) -> str | None:

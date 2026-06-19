@@ -23,7 +23,9 @@ class ImageProcessor:
     def _prepare_single_image(self, relative_path: str) -> PreparedImage:
         absolute_path = self._resolve_image_path(relative_path)
         image_id = Path(relative_path).stem
-        mime_type = mimetypes.guess_type(absolute_path.name)[0] or "application/octet-stream"
+        mime_type = (
+            mimetypes.guess_type(absolute_path.name)[0] or "application/octet-stream"
+        )
         width, height = self._read_dimensions(absolute_path)
 
         return PreparedImage(

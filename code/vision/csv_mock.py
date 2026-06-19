@@ -14,7 +14,9 @@ def _split_list_field(value: str) -> tuple[str, ...]:
     value = value.strip()
     if not value or value == "none":
         return ()
-    return tuple(part.strip() for part in value.split(LIST_FIELD_SEPARATOR) if part.strip())
+    return tuple(
+        part.strip() for part in value.split(LIST_FIELD_SEPARATOR) if part.strip()
+    )
 
 
 def _csv_bool(value: str) -> bool:
@@ -31,7 +33,8 @@ class CsvMockVisionAnalyzer:
 
     def __init__(self, labeled_claims_path: Path) -> None:
         self._labels_by_user_id = {
-            row["user_id"].strip(): row for row in load_labeled_rows(labeled_claims_path)
+            row["user_id"].strip(): row
+            for row in load_labeled_rows(labeled_claims_path)
         }
 
     def analyze_claim(
@@ -103,7 +106,9 @@ class CsvMockVisionAnalyzer:
             is_usable = True
 
         if grounds:
-            detected_object = claim.claim_object if visible_part != "unknown" else "unknown"
+            detected_object = (
+                claim.claim_object if visible_part != "unknown" else "unknown"
+            )
             return ImageAnalysis(
                 image_id=image.image_id,
                 is_usable=is_usable,
@@ -136,7 +141,12 @@ class CsvMockVisionAnalyzer:
         grounds: bool,
     ) -> tuple[str, ...]:
         flags: list[str] = []
-        if "blurry_image" in row_flags and index == 0 and image_count > 1 and not grounds:
+        if (
+            "blurry_image" in row_flags
+            and index == 0
+            and image_count > 1
+            and not grounds
+        ):
             flags.append("blurry_image")
         if "wrong_object" in row_flags and grounds:
             flags.append("wrong_object")
@@ -150,7 +160,11 @@ class CsvMockVisionAnalyzer:
             flags.append("damage_not_visible")
         if "cropped_or_obstructed" in row_flags and not grounds:
             flags.append("cropped_or_obstructed")
-        if "damage_not_visible" in row_flags and not grounds and "cropped_or_obstructed" in row_flags:
+        if (
+            "damage_not_visible" in row_flags
+            and not grounds
+            and "cropped_or_obstructed" in row_flags
+        ):
             flags.append("damage_not_visible")
         return tuple(dict.fromkeys(flags))
 

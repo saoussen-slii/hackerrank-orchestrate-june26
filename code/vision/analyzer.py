@@ -14,8 +14,7 @@ class VisionAnalyzerProtocol(Protocol):
         self,
         claim: ClaimInput,
         images: tuple[PreparedImage, ...],
-    ) -> VisionAnalysisResult:
-        ...
+    ) -> VisionAnalysisResult: ...
 
 
 class VisionAnalyzer:

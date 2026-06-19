@@ -20,7 +20,6 @@ from main import ClaimPipeline  # noqa: E402
 from output.writer import OutputWriter  # noqa: E402
 from vision.csv_mock import CsvMockVisionAnalyzer, load_labeled_rows  # noqa: E402
 
-
 SAMPLE_CLAIMS_PATH = DATASET_DIR / "sample_claims.csv"
 
 DECISION_COLUMNS = [
@@ -68,7 +67,9 @@ class PipelineIntegrationTest(unittest.TestCase):
             written_rows = _read_output_csv(output_path)
             self.assertEqual(len(written_rows), len(expected_rows))
 
-            for index, (actual, expected) in enumerate(zip(outputs, expected_rows, strict=True)):
+            for index, (actual, expected) in enumerate(
+                zip(outputs, expected_rows, strict=True)
+            ):
                 actual_row = actual.as_row()
                 expected_row = {column: expected[column] for column in OUTPUT_COLUMNS}
 
@@ -82,7 +83,9 @@ class PipelineIntegrationTest(unittest.TestCase):
                 )
                 self.assertTrue(actual_row["evidence_standard_met_reason"])
                 self.assertTrue(actual_row["claim_status_justification"])
-                self.assertEqual(written_rows[index]["user_id"], expected_row["user_id"])
+                self.assertEqual(
+                    written_rows[index]["user_id"], expected_row["user_id"]
+                )
 
 
 if __name__ == "__main__":

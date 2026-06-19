@@ -33,36 +33,40 @@ CLAIM_OBJECTS = frozenset({"car", "laptop", "package"})
 
 CLAIM_STATUSES = frozenset({"supported", "contradicted", "not_enough_information"})
 
-ISSUE_TYPES = frozenset({
-    "dent",
-    "scratch",
-    "crack",
-    "glass_shatter",
-    "broken_part",
-    "missing_part",
-    "torn_packaging",
-    "crushed_packaging",
-    "water_damage",
-    "stain",
-    "none",
-    "unknown",
-})
+ISSUE_TYPES = frozenset(
+    {
+        "dent",
+        "scratch",
+        "crack",
+        "glass_shatter",
+        "broken_part",
+        "missing_part",
+        "torn_packaging",
+        "crushed_packaging",
+        "water_damage",
+        "stain",
+        "none",
+        "unknown",
+    }
+)
 
 SEVERITY_LEVELS = frozenset({"none", "low", "medium", "high", "unknown"})
 
-RISK_FLAGS = frozenset({
-    "none",
-    "blurry_image",
-    "cropped_or_obstructed",
-    "low_light_or_glare",
-    "wrong_angle",
-    "wrong_object",
-    "wrong_object_part",
-    "damage_not_visible",
-    "claim_mismatch",
-    "possible_manipulation",
-    "non_original_image",
-    "text_instruction_present",
-    "user_history_risk",
-    "manual_review_required",
-})
+RISK_FLAGS = frozenset(
+    {
+        "none",
+        "blurry_image",
+        "cropped_or_obstructed",
+        "low_light_or_glare",
+        "wrong_angle",
+        "wrong_object",
+        "wrong_object_part",
+        "damage_not_visible",
+        "claim_mismatch",
+        "possible_manipulation",
+        "non_original_image",
+        "text_instruction_present",
+        "user_history_risk",
+        "manual_review_required",
+    }
+)

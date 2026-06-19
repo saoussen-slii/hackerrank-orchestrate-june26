@@ -5,7 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from config import LIST_FIELD_SEPARATOR
-from decision.claim_parser import extract_claimed_issue, extract_claimed_part, issues_compatible
+from decision.claim_parser import (
+    extract_claimed_issue,
+    extract_claimed_part,
+    issues_compatible,
+)
 from models.types import (
     ClaimDecision,
     ClaimInput,
@@ -59,7 +63,9 @@ class DecisionEngine:
         if vision.has_complete_assessment:
             return self._decision_from_vision_assessment(vision)
 
-        claimed_part = vision.claimed_part or extract_claimed_part(claim.user_claim, claim.claim_object)
+        claimed_part = vision.claimed_part or extract_claimed_part(
+            claim.user_claim, claim.claim_object
+        )
         claimed_issue = vision.claimed_issue or extract_claimed_issue(claim.user_claim)
 
         verdicts = tuple(
@@ -90,7 +96,9 @@ class DecisionEngine:
             claimed_part,
             claimed_issue,
         )
-        severity = self._resolve_severity(claim_status, issue_type, verdicts, supporting_ids)
+        severity = self._resolve_severity(
+            claim_status, issue_type, verdicts, supporting_ids
+        )
         risk_flags = self._collect_risk_flags(
             vision,
             user_history,
@@ -113,14 +121,18 @@ class DecisionEngine:
             severity=severity,
         )
 
-    def _decision_from_vision_assessment(self, vision: VisionAnalysisResult) -> ClaimDecision:
+    def _decision_from_vision_assessment(
+        self, vision: VisionAnalysisResult
+    ) -> ClaimDecision:
         supporting_ids = (
             LIST_FIELD_SEPARATOR.join(vision.supporting_image_ids)
             if vision.supporting_image_ids
             else "none"
         )
         risk_flags = (
-            LIST_FIELD_SEPARATOR.join(vision.risk_flags) if vision.risk_flags else "none"
+            LIST_FIELD_SEPARATOR.join(vision.risk_flags)
+            if vision.risk_flags
+            else "none"
         )
         return ClaimDecision(
             evidence_standard_met=bool(vision.evidence_standard_met),
@@ -155,7 +167,10 @@ class DecisionEngine:
         shows_claimed_issue = (
             claimed_issue is not None
             and detected_issue != "unknown"
-            and (detected_issue == claimed_issue or issues_compatible(claimed_issue, detected_issue))
+            and (
+                detected_issue == claimed_issue
+                or issues_compatible(claimed_issue, detected_issue)
+            )
         )
         damage_visible = detected_issue not in {"none", "unknown"}
         no_damage_visible = detected_issue == "none"
@@ -170,7 +185,11 @@ class DecisionEngine:
 
         contradicts_claim = False
         if analysis.is_usable and matches_object:
-            if shows_claimed_part and no_damage_visible and claimed_issue not in {None, "none", "unknown"}:
+            if (
+                shows_claimed_part
+                and no_damage_visible
+                and claimed_issue not in {None, "none", "unknown"}
+            ):
                 contradicts_claim = True
             elif (
                 shows_claimed_part
@@ -181,11 +200,7 @@ class DecisionEngine:
                 )
             ):
                 contradicts_claim = True
-            elif (
-                claimed_part
-                and detected_part != "unknown"
-                and not shows_claimed_part
-            ):
+            elif claimed_part and detected_part != "unknown" and not shows_claimed_part:
                 contradicts_claim = True
             elif (
                 shows_claimed_part
@@ -209,7 +224,9 @@ class DecisionEngine:
             contradicts_claim=contradicts_claim,
         )
 
-    def _usable_verdicts(self, verdicts: tuple[ImageVerdict, ...]) -> list[ImageVerdict]:
+    def _usable_verdicts(
+        self, verdicts: tuple[ImageVerdict, ...]
+    ) -> list[ImageVerdict]:
         return [verdict for verdict in verdicts if verdict.analysis.is_usable]
 
     def _image_flags(self, verdicts: tuple[ImageVerdict, ...]) -> set[str]:
@@ -298,18 +315,22 @@ class DecisionEngine:
                     f"{claimed_issue or 'damage'} cannot be verified.",
                 )
 
-        if (
-            claimed_part == "contents"
-            and {"cropped_or_obstructed", "damage_not_visible"}.intersection(flags)
-        ):
+        if claimed_part == "contents" and {
+            "cropped_or_obstructed",
+            "damage_not_visible",
+        }.intersection(flags):
             return (
                 False,
                 "The images do not clearly show the expected contents or enough of the opened "
                 "package to verify whether anything is missing.",
             )
 
-        if any(verdict.aligns_with_claim or verdict.contradicts_claim for verdict in usable):
-            return self._evidence_reason_for_match(claim, verdicts, requirements, claimed_issue)
+        if any(
+            verdict.aligns_with_claim or verdict.contradicts_claim for verdict in usable
+        ):
+            return self._evidence_reason_for_match(
+                claim, verdicts, requirements, claimed_issue
+            )
 
         requirement = self._pick_requirement(requirements, claimed_issue)
         if requirement:
@@ -327,15 +348,23 @@ class DecisionEngine:
         supporting = [
             verdict
             for verdict in verdicts
-            if verdict.analysis.grounds_decision or verdict.aligns_with_claim or verdict.contradicts_claim
+            if verdict.analysis.grounds_decision
+            or verdict.aligns_with_claim
+            or verdict.contradicts_claim
         ]
         if not supporting:
             requirement = self._pick_requirement(requirements, claimed_issue)
-            return True, requirement.minimum_image_evidence if requirement else "Evidence is sufficient to evaluate the claim."
+            return True, (
+                requirement.minimum_image_evidence
+                if requirement
+                else "Evidence is sufficient to evaluate the claim."
+            )
 
         primary = supporting[0].analysis
         part_label = (primary.detected_part or "relevant part").replace("_", " ")
-        issue_label = (primary.detected_issue or claimed_issue or "damage").replace("_", " ")
+        issue_label = (primary.detected_issue or claimed_issue or "damage").replace(
+            "_", " "
+        )
 
         if primary.detected_issue == "none":
             return True, (
@@ -343,16 +372,26 @@ class DecisionEngine:
                 "is visible around the claimed area."
             )
 
-        if claim.claim_object == "car" and primary.detected_part in {"windshield", "side_mirror", "headlight"}:
+        if claim.claim_object == "car" and primary.detected_part in {
+            "windshield",
+            "side_mirror",
+            "headlight",
+        }:
             return True, (
                 f"The {part_label} is visible and "
                 f"{'appears broken or missing' if primary.detected_issue == 'broken_part' else f'shows clear {issue_label} lines'}."
             )
 
         if claim.claim_object == "laptop" and primary.detected_part == "screen":
-            return True, "The laptop screen is visible and the crack pattern can be verified."
+            return (
+                True,
+                "The laptop screen is visible and the crack pattern can be verified.",
+            )
 
-        if claim.claim_object == "package" and primary.detected_part == "package_corner":
+        if (
+            claim.claim_object == "package"
+            and primary.detected_part == "package_corner"
+        ):
             return True, "The package corner is visible and visibly crushed."
 
         if claim.claim_object == "package" and primary.detected_part == "seal":
@@ -361,7 +400,11 @@ class DecisionEngine:
                 "evaluate whether the package was torn open."
             )
 
-        if primary.detected_issue == "scratch" and claimed_issue in {"scratch", "dent", "broken_part"}:
+        if primary.detected_issue == "scratch" and claimed_issue in {
+            "scratch",
+            "dent",
+            "broken_part",
+        }:
             return True, (
                 f"The {part_label} is visible, but the visible issue is only a small scratch "
                 "rather than bad damage."
@@ -381,11 +424,14 @@ class DecisionEngine:
 
         flags = self._image_flags(verdicts)
         if "blurry_image" in flags:
-            return True, "One image is blurry, but the second image clearly shows the door dent."
+            return (
+                True,
+                "One image is blurry, but the second image clearly shows the door dent.",
+            )
 
         if len([verdict for verdict in verdicts if verdict.analysis.is_usable]) > 1:
             return True, (
-                f"The first image shows the torn seal or open flap, and the second image provides "
+                "The first image shows the torn seal or open flap, and the second image provides "
                 "full package context."
             )
 
@@ -393,7 +439,10 @@ class DecisionEngine:
         if requirement:
             return True, requirement.minimum_image_evidence
 
-        return True, f"The {part_label} is visible and the {issue_label} can be verified from the submitted image."
+        return (
+            True,
+            f"The {part_label} is visible and the {issue_label} can be verified from the submitted image.",
+        )
 
     def _determine_claim_status(
         self,
@@ -425,7 +474,9 @@ class DecisionEngine:
             supporting_ids = self._format_supporting_ids(contradicting)
             return (
                 "contradicted",
-                self._contradicted_justification(claim, contradicting, claimed_part, claimed_issue, user_history),
+                self._contradicted_justification(
+                    claim, contradicting, claimed_part, claimed_issue, user_history
+                ),
                 supporting_ids,
             )
 
@@ -443,7 +494,11 @@ class DecisionEngine:
         return "none"
 
     def _format_supporting_ids(self, verdicts: list[ImageVerdict]) -> str:
-        ids = [verdict.analysis.image_id for verdict in verdicts if verdict.analysis.is_usable]
+        ids = [
+            verdict.analysis.image_id
+            for verdict in verdicts
+            if verdict.analysis.is_usable
+        ]
         if not ids:
             return "none"
         return LIST_FIELD_SEPARATOR.join(dict.fromkeys(ids))
@@ -459,9 +514,12 @@ class DecisionEngine:
         issue = (verdict.analysis.detected_issue or "damage").replace("_", " ")
 
         if claim.claim_object == "laptop" and verdict.analysis.detected_part == "hinge":
-            return f"The first image supports the claim because the hinge damage is visible."
+            return "The first image supports the claim because the hinge damage is visible."
 
-        if claim.claim_object == "laptop" and verdict.analysis.detected_part == "screen":
+        if (
+            claim.claim_object == "laptop"
+            and verdict.analysis.detected_part == "screen"
+        ):
             return (
                 "The image supports the claim because the laptop screen has visible cracking "
                 "consistent with the user's screen damage report."
@@ -470,7 +528,10 @@ class DecisionEngine:
         if claim.claim_object == "package" and verdict.analysis.detected_part == "seal":
             return "The first image supports the claim by showing torn-open packaging."
 
-        if claim.claim_object == "package" and verdict.analysis.detected_issue == "water_damage":
+        if (
+            claim.claim_object == "package"
+            and verdict.analysis.detected_issue == "water_damage"
+        ):
             return (
                 "The image supports the water damage claim, but user history shows prior package "
                 "claims often needed evidence review."
@@ -479,10 +540,12 @@ class DecisionEngine:
         if "blurry_image" in verdict.analysis.risk_flags:
             return f"The clearer {image_id} image supports the claim by showing a {issue} on the {part}."
 
-        if user_history and user_history.history_flags and "user_history_risk" not in user_history.history_flags:
-            return (
-                f"The image clearly shows a {issue} on the {part} and the user history does not add risk."
-            )
+        if (
+            user_history
+            and user_history.history_flags
+            and "user_history_risk" not in user_history.history_flags
+        ):
+            return f"The image clearly shows a {issue} on the {part} and the user history does not add risk."
 
         return f"The submitted image directly shows damage to the claimed {part.replace('claimed ', '')}."
 
@@ -579,14 +642,20 @@ class DecisionEngine:
             supporting = self._verdicts_for_ids(verdicts, supporting_ids)
             primary = supporting[0] if supporting else None
             if primary and primary.analysis.detected_issue not in {None, "unknown"}:
-                return primary.analysis.detected_issue or "unknown", primary.analysis.detected_part or claimed_part or "unknown"
+                return (
+                    primary.analysis.detected_issue or "unknown",
+                    primary.analysis.detected_part or claimed_part or "unknown",
+                )
             if claimed_issue and claimed_issue != "unknown":
                 return "unknown", claimed_part or "unknown"
             return "unknown", claimed_part or "unknown"
 
         if claim_status == "supported":
             if primary and primary.analysis.detected_issue not in {None, "unknown"}:
-                return primary.analysis.detected_issue or "unknown", primary.analysis.detected_part or claimed_part or "unknown"
+                return (
+                    primary.analysis.detected_issue or "unknown",
+                    primary.analysis.detected_part or claimed_part or "unknown",
+                )
             return claimed_issue or "unknown", claimed_part or "unknown"
 
         if claim_status == "contradicted" and primary:
@@ -659,13 +728,18 @@ class DecisionEngine:
 
             if any(
                 claimed_part
-                and verdict.analysis.detected_part not in {None, "unknown", claimed_part}
+                and verdict.analysis.detected_part
+                not in {None, "unknown", claimed_part}
                 for verdict in verdicts
                 if verdict.analysis.is_usable
             ):
                 self._append_flag(flags, "claim_mismatch")
 
-            if any(not verdict.matches_object for verdict in verdicts if verdict.analysis.is_usable):
+            if any(
+                not verdict.matches_object
+                for verdict in verdicts
+                if verdict.analysis.is_usable
+            ):
                 self._append_flag(flags, "wrong_object")
 
             if "wrong_object" in flags:
@@ -691,7 +765,9 @@ class DecisionEngine:
 
         if not flags:
             return "none"
-        return LIST_FIELD_SEPARATOR.join(flag for flag in RISK_FLAG_ORDER if flag in flags)
+        return LIST_FIELD_SEPARATOR.join(
+            flag for flag in RISK_FLAG_ORDER if flag in flags
+        )
 
     def _needs_manual_review(self, flags: list[str], claim_status: str) -> bool:
         if "user_history_risk" in flags:
@@ -704,7 +780,10 @@ class DecisionEngine:
             return True
         if claim_status == "not_enough_information" and "wrong_object" in flags:
             return True
-        if claim_status == "not_enough_information" and "cropped_or_obstructed" in flags:
+        if (
+            claim_status == "not_enough_information"
+            and "cropped_or_obstructed" in flags
+        ):
             return True
         if claim_status == "contradicted" and "damage_not_visible" in flags:
             return True
@@ -715,7 +794,13 @@ class DecisionEngine:
         text = claim.user_claim.lower()
         return any(
             phrase in text
-            for phrase in ("pretty bad", "severe", "badly crushed", "deep dent", "shattered")
+            for phrase in (
+                "pretty bad",
+                "severe",
+                "badly crushed",
+                "deep dent",
+                "shattered",
+            )
         )
 
     @staticmethod

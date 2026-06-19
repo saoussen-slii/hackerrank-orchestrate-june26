@@ -1,0 +1,36 @@
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.git
+  | \.mypy_cache
+  | \.pytest_cache
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+src = ["code"]
+extend-select = [
+  "E",  # pycodestyle errors
+  "F",  # pyflakes
+  "I",  # isort (imports)
+]
+exclude = [
+  ".git",
+  ".mypy_cache",
+  ".pytest_cache",
+  ".venv",
+  "build",
+  "dist",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["code"]
+combine-as-imports = true
