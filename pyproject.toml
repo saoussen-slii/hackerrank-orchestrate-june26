@@ -13,15 +13,16 @@ exclude = '''
 )/
 '''
 
+[tool.mypy]
+python_version = "3.11"
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
 [tool.ruff]
 line-length = 88
 target-version = "py311"
 src = ["code"]
-extend-select = [
-  "E",  # pycodestyle errors
-  "F",  # pyflakes
-  "I",  # isort (imports)
-]
 exclude = [
   ".git",
   ".mypy_cache",
@@ -31,6 +32,25 @@ exclude = [
   "dist",
 ]
 
+[tool.ruff.lint]
+extend-select = [
+  "E",  # pycodestyle errors
+  "F",  # pyflakes
+  "I",  # isort (imports)
+]
+ignore = [
+  "E501",  # line length handled by Black; long strings kept readable
+]
+
 [tool.ruff.lint.isort]
-known-first-party = ["code"]
+known-first-party = [
+  "config",
+  "data",
+  "decision",
+  "images",
+  "models",
+  "output",
+  "vision",
+  "tests",
+]
 combine-as-imports = true

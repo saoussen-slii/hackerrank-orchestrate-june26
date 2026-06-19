@@ -31,19 +31,19 @@ For each claim, your system should:
 
 You will receive:
 
-1. `dataset/sample_claims.csv`  
+1. `dataset/sample_claims.csv`
    Labeled examples with inputs and expected outputs. Use this to understand the expected behavior and evaluate your system.
 
-2. `dataset/claims.csv`  
+2. `dataset/claims.csv`
    Input-only rows. Run your system on this file and produce `output.csv`.
 
-3. `dataset/user_history.csv`  
+3. `dataset/user_history.csv`
    Historical claim counts and risk patterns for each user.
 
-4. `dataset/evidence_requirements.csv`  
+4. `dataset/evidence_requirements.csv`
    A minimum image evidence checklist by object and issue family.
 
-5. `dataset/images/sample/` and `dataset/images/test/`  
+5. `dataset/images/sample/` and `dataset/images/test/`
    Image folders referenced by the CSV files.
 
 Multiple images in `image_paths` are separated by semicolons:
