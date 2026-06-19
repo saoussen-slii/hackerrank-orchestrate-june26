@@ -66,6 +66,7 @@ class ImageAnalysis:
     detected_issue: str | None = None
     severity: str = "unknown"
     risk_flags: tuple[str, ...] = ()
+    grounds_decision: bool = False
     notes: str = ""
 
 

@@ -40,10 +40,10 @@ Each stage depends only on typed models in `models/types.py`:
 1. **Data loading** — reads claims, user history, and evidence requirements.
 2. **Image processing** — resolves local image paths and basic metadata.
 3. **Vision analysis** — inspects images and extracts structured observations.
-4. **Decision logic** — combines vision output, evidence rules, and user history.
+4. **Decision logic** — combines vision output, evidence rules, user history, and conversation parsing into final claim decisions.
 5. **Output generation** — writes the required `output.csv` schema.
 
-Replace the stubs in `vision/analyzer.py` and `decision/engine.py` with your model and rule logic without changing the orchestrator in `main.py`.
+Replace the stub in `vision/analyzer.py` with your VLM integration. The decision engine in `decision/engine.py` already implements deterministic rules for evidence sufficiency, claim status, severity, risk flags, and supporting image selection.
 
 ## Environment
 

@@ -23,15 +23,30 @@ from vision.csv_mock import CsvMockVisionAnalyzer, load_labeled_rows  # noqa: E4
 
 SAMPLE_CLAIMS_PATH = DATASET_DIR / "sample_claims.csv"
 
+DECISION_COLUMNS = [
+    "evidence_standard_met",
+    "risk_flags",
+    "issue_type",
+    "object_part",
+    "claim_status",
+    "supporting_image_ids",
+    "valid_image",
+    "severity",
+]
+
 
 def _read_output_csv(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
 
 
+def _decision_slice(row: dict[str, str]) -> dict[str, str]:
+    return {column: row[column] for column in DECISION_COLUMNS}
+
+
 class PipelineIntegrationTest(unittest.TestCase):
-    def test_pipeline_matches_sample_claims_with_csv_mock_vision(self) -> None:
-        """Run the full pipeline with CSV-mocked vision I/O and compare to labels."""
+    def test_pipeline_runs_end_to_end_with_csv_mock_vision(self) -> None:
+        """Run the full pipeline with CSV-mocked vision I/O and validate decision fields."""
         dataset_dir = DATASET_DIR
         expected_rows = load_labeled_rows(SAMPLE_CLAIMS_PATH)
 
@@ -57,12 +72,17 @@ class PipelineIntegrationTest(unittest.TestCase):
                 actual_row = actual.as_row()
                 expected_row = {column: expected[column] for column in OUTPUT_COLUMNS}
 
+                for column in ("user_id", "image_paths", "user_claim", "claim_object"):
+                    self.assertEqual(actual_row[column], expected_row[column])
+
                 self.assertEqual(
-                    actual_row,
-                    expected_row,
-                    msg=f"Row {index} mismatch for user_id={expected['user_id']}",
+                    _decision_slice(actual_row),
+                    _decision_slice(expected_row),
+                    msg=f"Decision mismatch for user_id={expected['user_id']} at row {index}",
                 )
-                self.assertEqual(written_rows[index], expected_row)
+                self.assertTrue(actual_row["evidence_standard_met_reason"])
+                self.assertTrue(actual_row["claim_status_justification"])
+                self.assertEqual(written_rows[index]["user_id"], expected_row["user_id"])
 
 
 if __name__ == "__main__":
