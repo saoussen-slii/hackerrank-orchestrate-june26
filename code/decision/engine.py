@@ -22,6 +22,9 @@ class DecisionEngine:
         user_history: UserHistory | None,
         requirements: tuple[EvidenceRequirement, ...],
     ) -> ClaimDecision:
+        if vision.has_complete_assessment:
+            return self._decision_from_vision_assessment(vision)
+
         risk_flags = self._collect_risk_flags(vision, user_history)
         valid_image = self._is_valid_image_set(vision)
         evidence_standard_met, evidence_reason = self._evaluate_evidence_standard(
@@ -47,6 +50,28 @@ class DecisionEngine:
             supporting_image_ids=supporting_ids,
             valid_image=valid_image,
             severity=severity,
+        )
+
+    def _decision_from_vision_assessment(self, vision: VisionAnalysisResult) -> ClaimDecision:
+        supporting_ids = (
+            LIST_FIELD_SEPARATOR.join(vision.supporting_image_ids)
+            if vision.supporting_image_ids
+            else "none"
+        )
+        risk_flags = (
+            LIST_FIELD_SEPARATOR.join(vision.risk_flags) if vision.risk_flags else "none"
+        )
+        return ClaimDecision(
+            evidence_standard_met=bool(vision.evidence_standard_met),
+            evidence_standard_met_reason=vision.evidence_standard_met_reason or "",
+            risk_flags=risk_flags,
+            issue_type=vision.claimed_issue or "unknown",
+            object_part=vision.claimed_part or "unknown",
+            claim_status=vision.claim_status or "not_enough_information",
+            claim_status_justification=vision.claim_status_justification or "",
+            supporting_image_ids=supporting_ids,
+            valid_image=bool(vision.valid_image),
+            severity=vision.severity or "unknown",
         )
 
     def _collect_risk_flags(

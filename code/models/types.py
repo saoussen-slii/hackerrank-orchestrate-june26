@@ -76,6 +76,18 @@ class VisionAnalysisResult:
     claimed_part: str | None = None
     claimed_issue: str | None = None
     raw_model_response: str | None = None
+    evidence_standard_met: bool | None = None
+    evidence_standard_met_reason: str | None = None
+    risk_flags: tuple[str, ...] = ()
+    claim_status: str | None = None
+    claim_status_justification: str | None = None
+    supporting_image_ids: tuple[str, ...] = ()
+    valid_image: bool | None = None
+    severity: str | None = None
+
+    @property
+    def has_complete_assessment(self) -> bool:
+        return self.claim_status is not None
 
 
 @dataclass(frozen=True)
