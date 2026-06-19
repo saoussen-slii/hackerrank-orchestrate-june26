@@ -22,7 +22,7 @@ from decision.engine import DecisionEngine  # noqa: E402
 from images.processor import ImageProcessor  # noqa: E402
 from models.types import ClaimInput, ClaimOutput  # noqa: E402
 from output.writer import OutputWriter  # noqa: E402
-from vision.analyzer import VisionAnalyzer  # noqa: E402
+from vision.analyzer import VisionAnalyzer, VisionAnalyzerProtocol  # noqa: E402
 
 
 class ClaimPipeline:
@@ -32,7 +32,7 @@ class ClaimPipeline:
         self,
         data_loader: DataLoader,
         image_processor: ImageProcessor,
-        vision_analyzer: VisionAnalyzer,
+        vision_analyzer: VisionAnalyzerProtocol,
         decision_engine: DecisionEngine,
         output_writer: OutputWriter,
     ) -> None:
