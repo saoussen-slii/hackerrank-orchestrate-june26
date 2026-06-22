@@ -1,0 +1,11 @@
+# Byte-compiled / optimized / DLL royal files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Secrets and local runtime artifacts
+.env
+.venv/
+logs/
+output.csv
